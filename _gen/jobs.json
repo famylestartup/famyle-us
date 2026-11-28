@@ -50,5 +50,18 @@
   "desc": "Family in the Orlando area is looking for a caregiver full-time, about 40 hours per week, starting right away.",
   "posted": "2026-11-18T15:37:08",
   "valid_days": 30
+ },
+ {
+  "id": "17",
+  "cat": "Caregiver",
+  "zip": "32757",
+  "area": "Orlando",
+  "schedule": "Part-time",
+  "hours": "20",
+  "pay": 17.0,
+  "start": "Right now",
+  "desc": "Family in the Orlando area is looking for a caregiver part-time, about 20 hours per week, starting right away.",
+  "posted": "2026-11-28T19:56:07",
+  "valid_days": 30
  }
 ]
