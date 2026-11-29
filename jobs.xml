@@ -2,7 +2,7 @@
 <source>
 <publisher>Famyle</publisher>
 <publisherurl>https://us.famyle.com/</publisherurl>
-<lastBuildDate>Sun, 29 Nov 2026 17:57:44 GMT</lastBuildDate>
+<lastBuildDate>Sun, 29 Nov 2026 22:50:07 GMT</lastBuildDate>
 <job>
 <title><![CDATA[Babysitter (A few days a week)]]></title>
 <date><![CDATA[Thu, 05 Nov 2026 08:04:54 GMT]]></date>
@@ -92,5 +92,20 @@
 <jobtype><![CDATA[full-time]]></jobtype>
 <category><![CDATA[Nanny]]></category>
 <salary><![CDATA[$15.00 per hour]]></salary>
+</job>
+<job>
+<title><![CDATA[Pet Sitter (Part-time)]]></title>
+<date><![CDATA[Sun, 29 Nov 2026 22:39:28 GMT]]></date>
+<referencenumber><![CDATA[famyle-us-19]]></referencenumber>
+<url><![CDATA[https://us.famyle.com/jobs/pet-sitter/fl/orlando/19/]]></url>
+<company><![CDATA[Private family via Famyle]]></company>
+<city><![CDATA[Kissimmee]]></city>
+<state><![CDATA[FL]]></state>
+<country><![CDATA[US]]></country>
+<postalcode><![CDATA[34747]]></postalcode>
+<description><![CDATA[Family in the Kissimmee area is looking for a pet sitter part-time, about 3 hours per week, starting within a month. Apply for free on Famyle; the family contacts you directly. Famyle never charges professionals.]]></description>
+<jobtype><![CDATA[part-time]]></jobtype>
+<category><![CDATA[Pet Sitter]]></category>
+<salary><![CDATA[$20.00 per hour]]></salary>
 </job>
 </source>

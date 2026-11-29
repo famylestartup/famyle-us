@@ -76,5 +76,18 @@
   "desc": "Family in the Orlando area is looking for a nanny full-time, starting right away.",
   "posted": "2026-11-29T02:59:52",
   "valid_days": 30
+ },
+ {
+  "id": "19",
+  "cat": "Pet Sitter",
+  "zip": "34747",
+  "area": "Kissimmee",
+  "schedule": "Part-time",
+  "hours": "3",
+  "pay": 20.0,
+  "start": "Within a month",
+  "desc": "Family in the Kissimmee area is looking for a pet sitter part-time, about 3 hours per week, starting within a month.",
+  "posted": "2026-11-29T22:39:28",
+  "valid_days": 30
  }
 ]
