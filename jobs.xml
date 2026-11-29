@@ -2,7 +2,7 @@
 <source>
 <publisher>Famyle</publisher>
 <publisherurl>https://us.famyle.com/</publisherurl>
-<lastBuildDate>Sat, 28 Nov 2026 20:50:18 GMT</lastBuildDate>
+<lastBuildDate>Sun, 29 Nov 2026 03:50:07 GMT</lastBuildDate>
 <job>
 <title><![CDATA[Babysitter (A few days a week)]]></title>
 <date><![CDATA[Thu, 05 Nov 2026 08:04:54 GMT]]></date>
@@ -77,5 +77,20 @@
 <jobtype><![CDATA[part-time]]></jobtype>
 <category><![CDATA[House Cleaner]]></category>
 <salary><![CDATA[$20.00 per hour]]></salary>
+</job>
+<job>
+<title><![CDATA[Nanny (Full-time)]]></title>
+<date><![CDATA[Sun, 29 Nov 2026 02:59:52 GMT]]></date>
+<referencenumber><![CDATA[famyle-us-18]]></referencenumber>
+<url><![CDATA[https://us.famyle.com/jobs/nanny/fl/orlando/18/]]></url>
+<company><![CDATA[Private family via Famyle]]></company>
+<city><![CDATA[Orlando]]></city>
+<state><![CDATA[FL]]></state>
+<country><![CDATA[US]]></country>
+<postalcode><![CDATA[32818]]></postalcode>
+<description><![CDATA[Family in the Orlando area is looking for a nanny full-time, starting right away. Apply for free on Famyle; the family contacts you directly. Famyle never charges professionals.]]></description>
+<jobtype><![CDATA[full-time]]></jobtype>
+<category><![CDATA[Nanny]]></category>
+<salary><![CDATA[$15.00 per hour]]></salary>
 </job>
 </source>
