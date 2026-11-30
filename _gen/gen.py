@@ -247,6 +247,18 @@ for c in F["categories"]:
 # Fonte: _gen/jobs.json (1 item por vaga recebida no formulario, so com publicar=sim).
 # Regra D-379 (BR): so emite vaga com validThrough > agora+24h; vencida sai da pagina e do sitemap.
 NOW = datetime.datetime.now(datetime.timezone.utc)
+# 30/11/2026 (Gui): /nanny/, /caregiver/ etc. davam 404 (so existe /<cat>/fl/<cidade>/). Provisorio ate o Next (D-464):
+# a raiz da categoria leva para a pagina de Orlando. Fora do sitemap e do lastmod (nao e pagina, e atalho).
+for c in F["categories"]:
+    alvo = f"{BASE}/{c['slug']}/fl/orlando/"
+    fp = os.path.join(ROOT, c["slug"], "index.html")
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    open(fp, "w", encoding="utf-8").write(
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{c["label"]} in Orlando, FL | Famyle</title>'
+        f'<link rel="canonical" href="{alvo}"><meta name="robots" content="noindex,follow">'
+        f'<meta http-equiv="refresh" content="0; url=/{c["slug"]}/fl/orlando/"></head>'
+        f'<body><p><a href="/{c["slug"]}/fl/orlando/">{c["label"]} in Orlando, FL</a></p></body></html>')
+
 CAT_BY_LABEL = {c["label"]: c for c in F["categories"]}
 EMP = {"Full-time": "FULL_TIME", "Part-time": "PART_TIME", "A few days a week": "PART_TIME", "Once a week": "PART_TIME", "Every 2 weeks": "PART_TIME", "One-time": "TEMPORARY"}
 try:
