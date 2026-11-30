@@ -247,18 +247,6 @@ for c in F["categories"]:
 # Fonte: _gen/jobs.json (1 item por vaga recebida no formulario, so com publicar=sim).
 # Regra D-379 (BR): so emite vaga com validThrough > agora+24h; vencida sai da pagina e do sitemap.
 NOW = datetime.datetime.now(datetime.timezone.utc)
-# 30/11/2026 (Gui): /nanny/, /caregiver/ etc. davam 404 (so existe /<cat>/fl/<cidade>/). Provisorio ate o Next (D-464):
-# a raiz da categoria leva para a pagina de Orlando. Fora do sitemap e do lastmod (nao e pagina, e atalho).
-for c in F["categories"]:
-    alvo = f"{BASE}/{c['slug']}/fl/orlando/"
-    fp = os.path.join(ROOT, c["slug"], "index.html")
-    os.makedirs(os.path.dirname(fp), exist_ok=True)
-    open(fp, "w", encoding="utf-8").write(
-        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{c["label"]} in Orlando, FL | Famyle</title>'
-        f'<link rel="canonical" href="{alvo}"><meta name="robots" content="noindex,follow">'
-        f'<meta http-equiv="refresh" content="0; url=/{c["slug"]}/fl/orlando/"></head>'
-        f'<body><p><a href="/{c["slug"]}/fl/orlando/">{c["label"]} in Orlando, FL</a></p></body></html>')
-
 CAT_BY_LABEL = {c["label"]: c for c in F["categories"]}
 EMP = {"Full-time": "FULL_TIME", "Part-time": "PART_TIME", "A few days a week": "PART_TIME", "Once a week": "PART_TIME", "Every 2 weeks": "PART_TIME", "One-time": "TEMPORARY"}
 try:
@@ -462,3 +450,29 @@ for _hp in ("index.html", "pro.html"):
         _x = _x.replace("</head>", '<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","' + CLARITY + '");</script></head>', 1); open(_fp, "w", encoding="utf-8").write(_x)
     if "cadastro_step" not in _x:
         _x = _x.replace("</body>", FUNNEL_JS + chr(10) + "</body>", 1); open(_fp, "w", encoding="utf-8").write(_x)
+
+# 30/11/2026 (Gui, D-622): caminhos intermediarios davam 404 (so existem as paginas de cidade).
+# Provisorio ate o Next (D-464): /<cat>/, /<cat>/fl/, /jobs/<cat>/ e /jobs/<cat>/fl/ levam para a
+# pagina da 1a cidade da categoria (Orlando quando existir), so se essa pagina foi gerada.
+# Atalho, nao pagina: fora do sitemap e do lastmod; canonical aponta o destino (sem noindex,
+# que conflitaria com o canonical).
+def _atalho(origem, destino):
+    if not os.path.exists(os.path.join(ROOT, destino.strip("/"), "index.html")):
+        return
+    fp = os.path.join(ROOT, origem.strip("/"), "index.html")
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    open(fp, "w", encoding="utf-8").write(
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(destino)} | Famyle</title>'
+        f'<link rel="canonical" href="{e(BASE + destino)}">'
+        f'<meta http-equiv="refresh" content="0; url={e(destino)}"></head>'
+        f'<body><p><a href="{e(destino)}">Continue to {e(BASE + destino)}</a></p></body></html>')
+
+for c in F["categories"]:
+    cidades = [x["slug"] for x in c["cities"]]
+    cid = "orlando" if "orlando" in cidades else (cidades[0] if cidades else None)
+    if not cid:
+        continue
+    for pref in ("", "/jobs"):
+        destino = f"{pref}/{c['slug']}/fl/{cid}/"
+        _atalho(f"{pref}/{c['slug']}/", destino)
+        _atalho(f"{pref}/{c['slug']}/fl/", destino)
