@@ -405,6 +405,36 @@ def _LM_PAGE(p):
 json.dump({k: _LM[k] for k in sorted(_LM)}, open(_LM_FILE, "w", encoding="utf-8"), indent=0)
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{BASE}{p}</loc><lastmod>{_LM_PAGE(p)}</lastmod></url>\n" for p in all_paths) + "</urlset>\n")
 # ---------- feed XML de vagas (formato Indeed; aceito tambem por Talent.com e Jooble), 26/11 ----------
+# Descricao rica do feed (Talent.com pediu tarefas, beneficios e requisitos, 01/12/2026).
+# Tarefas = o que e TIPICO da funcao, dito como tipico; nada inventado sobre a familia.
+# Cuidador (FL cap. 400): nunca banho, vestir, medicacao ou cuidado de saude.
+_TAREFAS = {
+    "Babysitter": ["Watch the children while the parents are out", "Play, read and do age-appropriate activities", "Prepare simple snacks and meals", "Keep the children's areas tidy"],
+    "Nanny": ["Care for the children on a regular schedule", "Plan play, reading and outdoor time", "Prepare the children's meals and snacks", "Help with school pick-up, homework and routines"],
+    "House Cleaner": ["Clean kitchens, bathrooms, bedrooms and living areas", "Vacuum, mop and dust", "Change bed linens and take out the trash", "Follow the family's checklist and products"],
+    "Housekeeper": ["Keep the home clean and organized", "Laundry, ironing and folding", "Kitchen cleanup and light meal prep when asked", "Restock household supplies"],
+    "Caregiver": ["Companionship and conversation", "Light housekeeping and laundry", "Meal preparation", "Errands and rides to appointments"],
+    "Pet Sitter": ["Feed and give fresh water to the pets", "Walks and playtime", "Clean litter boxes or pet areas", "Send the family updates while they are away"],
+    "Cook": ["Plan and cook meals for the family", "Grocery shopping when asked", "Keep the kitchen clean and organized", "Adapt to the family's preferences and diets"],
+}
+
+def _desc_feed(c, j, area):
+    from html import escape as _e
+    partes = []
+    if (j.get("desc") or "").strip():
+        partes.append(f"<p>{_e(j['desc'].strip())}</p>")
+    det = [f"<li>Location: {_e(area)}, FL (ZIP {_e(j['zip'])})</li>", f"<li>Schedule: {_e(j['schedule'])}" + (f", about {_e(str(j['hours']))} hours a week" if j.get('hours') else "") + "</li>"]
+    if j.get("pay"):
+        det.append(f"<li>Pay: ${float(j['pay']):.2f} per hour, as posted by the family</li>")
+    det.append(f"<li>Start: {_e(j['start'])}</li>")
+    partes.append("<p><b>About the job</b></p><ul>" + "".join(det) + "</ul>")
+    t = _TAREFAS.get(c["label"])
+    if t:
+        partes.append(f"<p><b>Typical responsibilities for a {_e(c['label'].lower())}</b></p><ul>" + "".join(f"<li>{_e(x)}</li>" for x in t) + "</ul><p>The family confirms the exact tasks with you.</p>")
+    partes.append("<p><b>What families usually ask about</b></p><ul><li>Reliability and availability for the schedule above</li><li>Past experience in a similar role (references are welcome)</li><li>Communication in English or Spanish</li></ul>")
+    partes.append("<p><b>How to apply</b></p><p>Apply for free on Famyle: create your free profile and the family contacts you directly. Famyle never charges professionals. Famyle is an online platform, not the employer.</p>")
+    return "".join(partes)
+
 def _cd(t):
     return "<![CDATA[" + str(t).replace("]]>", "]]]]><![CDATA[>") + "]]>"
 _fx = ['<?xml version="1.0" encoding="utf-8"?>', "<source>", "<publisher>Famyle</publisher>", f"<publisherurl>{BASE}/</publisherurl>",
@@ -414,7 +444,7 @@ for _slug, _items in sorted(open_jobs.items()):
         _c = CAT_BY_LABEL[_j["cat"]]
         _posted = datetime.datetime.fromisoformat(_j["posted"]).replace(tzinfo=datetime.timezone.utc)
         _area = _j.get("area") or "Orlando"
-        _d = (_j.get("desc") or "").strip() + " Apply for free on Famyle; the family contacts you directly. Famyle never charges professionals."
+        _d = _desc_feed(_c, _j, _area)
         _fx += ["<job>", f"<title>{_cd(_c['label'] + ' (' + _j['schedule'] + ')')}</title>", f"<date>{_cd(_posted.strftime('%a, %d %b %Y %H:%M:%S GMT'))}</date>",
                 f"<referencenumber>{_cd('famyle-us-' + str(_j['id']))}</referencenumber>", f"<url>{_cd(BASE + _path)}</url>",
                 f"<company>{_cd('Private family via Famyle')}</company>", f"<city>{_cd(_area)}</city>", f"<state>{_cd('FL')}</state>",
