@@ -103,5 +103,18 @@
   "desc": "Family in the Orlando area is looking for a nanny full-time, starting right away.",
   "posted": "2026-12-04T03:33:25",
   "valid_days": 30
+ },
+ {
+  "id": "24",
+  "cat": "Babysitter",
+  "zip": "32837",
+  "area": "Hunter's Creek",
+  "schedule": "Full-time",
+  "hours": "40",
+  "pay": 20.0,
+  "start": "Right now",
+  "desc": "Family in the Hunter's Creek area is looking for a babysitter full-time, about 40 hours per week, starting right away.",
+  "posted": "2026-12-04T19:32:17",
+  "valid_days": 30
  }
 ]
