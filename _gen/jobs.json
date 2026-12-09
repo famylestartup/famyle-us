@@ -117,5 +117,18 @@
   "desc": "Family in the Hunter's Creek area is looking for a babysitter full-time, about 40 hours per week, starting right away.",
   "posted": "2026-12-04T19:32:17",
   "valid_days": 30
+ },
+ {
+  "id": "25",
+  "cat": "Pet Sitter",
+  "zip": "34746",
+  "area": "Kissimmee",
+  "schedule": "One-time",
+  "hours": "",
+  "pay": 18.0,
+  "start": "Within a month",
+  "desc": "Family in the Kissimmee area is looking for a pet sitter one-time, starting within a month.",
+  "posted": "2026-12-09T04:41:15",
+  "valid_days": 30
  }
 ]
