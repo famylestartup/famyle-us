@@ -196,6 +196,38 @@ def cost_link(slug):
     return (f'<p><b>Full price guide:</b> <a href="/guides/{g}/">{e(GUIDE_TITLE[g])}</a></p>' if g else "") + (f'<p><b>Calculator:</b> <a href="/guides/{c}/">{e(GUIDE_TITLE[c])}</a></p>' if c in GUIDE_TITLE else "")
 CALC_GUIDE = {"nanny": "nanny-cost-calculator-orlando", "housekeeper": "house-cleaning-cost-calculator-orlando", "house-cleaner": "house-cleaning-cost-calculator-orlando"}
 
+# ---------- vagas abertas (so dados) ----------
+# Calculadas antes das LPs: a home, as LPs de categoria e os bairros linkam DIRETO cada vaga aberta
+# (11/12/2026: toda a arvore /jobs/ estava "Discovered - currently not indexed"; a vaga ficava a 2 cliques
+# de uma pagina indexada e a home nao linkava /jobs/).
+NOW = datetime.datetime.now(datetime.timezone.utc)
+CAT_BY_LABEL = {c["label"]: c for c in F["categories"]}
+EMP = {"Full-time": "FULL_TIME", "Part-time": "PART_TIME", "A few days a week": "PART_TIME", "Once a week": "PART_TIME", "Every 2 weeks": "PART_TIME", "One-time": "TEMPORARY"}
+try:
+    JOBS = json.load(open(os.path.join(ROOT, "_gen", "jobs.json"), encoding="utf-8"))
+except FileNotFoundError:
+    JOBS = []
+OPEN = []  # (categoria, vaga, posted, valid, path, area) na ordem do jobs.json
+for j in JOBS:
+    c = CAT_BY_LABEL.get(j["cat"])
+    if not c or j.get("closed"):
+        continue
+    posted = datetime.datetime.fromisoformat(j["posted"]).replace(tzinfo=datetime.timezone.utc)
+    valid = posted + datetime.timedelta(days=j.get("valid_days", 30))
+    if valid <= NOW + datetime.timedelta(hours=24):
+        continue
+    OPEN.append((c, j, posted, valid, f"/jobs/{c['slug']}/fl/orlando/{j['id']}/", j.get("area") or "Orlando"))
+open_jobs = {}
+
+def near_jobs(slug=None, ul='<ul class="links">'):
+    """Bloco "Open jobs near you": link direto para cada vaga aberta (so titulo + regiao, o que a pagina da vaga ja mostra).
+    Categoria da pagina primeiro, depois as mais novas. Sem vaga aberta = bloco some."""
+    rows = sorted(OPEN, key=lambda x: (x[0]["slug"] != slug, -x[2].timestamp()))[:30]
+    if not rows:
+        return ""
+    li = "".join(f'<li><a href="{p}">{e(c["label"])} ({e(j["schedule"])})</a> — {e(area)}, FL</li>' for c, j, _po, _va, p, area in rows)
+    return f'<h2>Open jobs near you</h2>{ul}{li}</ul><p class="src"><a href="/jobs/">All household jobs in Orlando</a></p>'
+
 # ---------- LPs de familia ----------
 for c in F["categories"]:
     for city in c["cities"]:
@@ -237,6 +269,7 @@ for c in F["categories"]:
 <li><b>A small team that listens.</b> Tell us what's missing and we fix it fast — usually the same week.</li></ul>
 {form_family(c['label'], cn)}
 <h2>Frequently asked questions</h2>{''.join('<h3>'+e(q)+'</h3><p>'+e(a)+'</p>' for q,a in qas)}
+{near_jobs(c['slug'])}
 {('<h2>Nearby</h2><ul class="links">'+near+'</ul>') if near else ''}
 <h2>Other services in Orlando</h2><ul class="links">{others}</ul>
 <p class="src">Last updated {TODAY}. Are you a {e(c['label'].lower())}? <a href="/jobs/{c['slug']}/fl/orlando/">See {e(c['label'].lower())} jobs in Orlando</a>.</p>
@@ -246,24 +279,7 @@ for c in F["categories"]:
 # ---------- VAGAS REAIS (JobPosting -> Google Jobs) ----------
 # Fonte: _gen/jobs.json (1 item por vaga recebida no formulario, so com publicar=sim).
 # Regra D-379 (BR): so emite vaga com validThrough > agora+24h; vencida sai da pagina e do sitemap.
-NOW = datetime.datetime.now(datetime.timezone.utc)
-CAT_BY_LABEL = {c["label"]: c for c in F["categories"]}
-EMP = {"Full-time": "FULL_TIME", "Part-time": "PART_TIME", "A few days a week": "PART_TIME", "Once a week": "PART_TIME", "Every 2 weeks": "PART_TIME", "One-time": "TEMPORARY"}
-try:
-    JOBS = json.load(open(os.path.join(ROOT, "_gen", "jobs.json"), encoding="utf-8"))
-except FileNotFoundError:
-    JOBS = []
-open_jobs = {}
-for j in JOBS:
-    c = CAT_BY_LABEL.get(j["cat"])
-    if not c or j.get("closed"):
-        continue
-    posted = datetime.datetime.fromisoformat(j["posted"]).replace(tzinfo=datetime.timezone.utc)
-    valid = posted + datetime.timedelta(days=j.get("valid_days", 30))
-    if valid <= NOW + datetime.timedelta(hours=24):
-        continue
-    path = f"/jobs/{c['slug']}/fl/orlando/{j['id']}/"
-    area = j.get("area") or "Orlando"
+for c, j, posted, valid, path, area in OPEN:
     title = f"{c['label']} — {j['schedule']} in {area}, FL"
     hrs = f", about {j['hours']} hours a week" if j.get("hours") else ""
     desc_txt = (j.get("desc") or "").strip()
@@ -335,6 +351,7 @@ for nb in F["neighborhoods"]:
 {WHY_HTML}
 {form_family("Professional", nb["name"])}
 <h2>Frequently asked questions</h2>{''.join('<h3>'+e(q)+'</h3><p>'+e(a)+'</p>' for q,a in qas)}
+{near_jobs()}
 <h2>Nearby neighborhoods</h2><ul class="links">{nears}</ul>
 <p class="src">Last updated {TODAY}. Are you a nanny, housekeeper or pet sitter in {e(nb['name'])}? <a href="/pro.html">Join free</a>.</p></div>{FOOT}</body></html>"""
     write(path, body); pages.append((path, title))
@@ -365,7 +382,7 @@ pages.append(("/guides/", "Guides"))
 
 # ---------- guias em portugues (comunidade brasileira em Orlando) ----------
 FOOT_PT = """<footer><div class="wrap">A Famyle é uma plataforma online em Orlando, Flórida: a família contrata a profissional direto; a Famyle não é empregadora nem agência.<br>
-<a href="/">Para famílias</a> · <a href="/pro.html?lang=pt">Para profissionais</a> · <a href="/pt/guias/">Guias em português</a> · <a href="mailto:suporte@famyle.com">suporte@famyle.com</a></div></footer><script>(function(){try{var q=new URLSearchParams(location.search),u=[];q.forEach(function(v,k){if(/^utm_/.test(k)||k=='gclid'||k=='fbclid')u.push([k,v])});if(u.length){sessionStorage.setItem('fy_utm',JSON.stringify(u))}else{u=JSON.parse(sessionStorage.getItem('fy_utm')||'[]')}if(!u.length)return;document.querySelectorAll('a[href^="/"]').forEach(function(a){var x=new URL(a.href);var tem=false;x.searchParams.forEach(function(v,k){if(k.indexOf('utm_')==0)tem=true});if(tem)return;u.forEach(function(p){x.searchParams.set(p[0],p[1])});a.href=x.pathname+x.search+x.hash})}catch(e){}})();</script><script>(function(){try{document.querySelectorAll('form').forEach(function(f){var id=f.id||'form',seen={},last='',sent=false,started=false;f.addEventListener('focusin',function(ev){var n=ev.target&&ev.target.name;if(!n)return;last=n;if(!started){started=true;try{gtag('event','cadastro_step',{form_id:id,step:'start'})}catch(x){}}if(!seen[n]){seen[n]=1;try{gtag('event','form_field',{form_id:id,field_name:n})}catch(x){}}});f.addEventListener('submit',function(){sent=true;try{gtag('event','cadastro_step',{form_id:id,step:'submit'})}catch(x){}});addEventListener('visibilitychange',function(){if(document.visibilityState=='hidden'&&started&&!sent){sent=true;try{gtag('event','form_abandon',{form_id:id,field_name:last,fields_touched:Object.keys(seen).length,transport_type:'beacon'})}catch(x){}}})})}catch(e){}})();</script>"""
+<a href="/">Para famílias</a> · <a href="/pro.html?lang=pt">Para profissionais</a> · <a href="/jobs/">Vagas em Orlando</a> · <a href="/pt/guias/">Guias em português</a> · <a href="mailto:suporte@famyle.com">suporte@famyle.com</a></div></footer><script>(function(){try{var q=new URLSearchParams(location.search),u=[];q.forEach(function(v,k){if(/^utm_/.test(k)||k=='gclid'||k=='fbclid')u.push([k,v])});if(u.length){sessionStorage.setItem('fy_utm',JSON.stringify(u))}else{u=JSON.parse(sessionStorage.getItem('fy_utm')||'[]')}if(!u.length)return;document.querySelectorAll('a[href^="/"]').forEach(function(a){var x=new URL(a.href);var tem=false;x.searchParams.forEach(function(v,k){if(k.indexOf('utm_')==0)tem=true});if(tem)return;u.forEach(function(p){x.searchParams.set(p[0],p[1])});a.href=x.pathname+x.search+x.hash})}catch(e){}})();</script><script>(function(){try{document.querySelectorAll('form').forEach(function(f){var id=f.id||'form',seen={},last='',sent=false,started=false;f.addEventListener('focusin',function(ev){var n=ev.target&&ev.target.name;if(!n)return;last=n;if(!started){started=true;try{gtag('event','cadastro_step',{form_id:id,step:'start'})}catch(x){}}if(!seen[n]){seen[n]=1;try{gtag('event','form_field',{form_id:id,field_name:n})}catch(x){}}});f.addEventListener('submit',function(){sent=true;try{gtag('event','cadastro_step',{form_id:id,step:'submit'})}catch(x){}});addEventListener('visibilitychange',function(){if(document.visibilityState=='hidden'&&started&&!sent){sent=true;try{gtag('event','form_abandon',{form_id:id,field_name:last,fields_touched:Object.keys(seen).length,transport_type:'beacon'})}catch(x){}}})})}catch(e){}})();</script>"""
 def head_pt(title, desc, path, jsonld):
     h = head(title, desc, path, jsonld).replace('<html lang="en">', '<html lang="pt-BR">', 1)
     return h.replace('<nav><a href="/">Families</a><a href="/jobs/">Jobs</a><a href="/guides/">Guides</a></nav>', '<nav><a href="/">Famílias</a><a href="/pro.html?lang=pt">Profissionais</a><a href="/pt/guias/">Guias</a></nav>', 1)
@@ -395,6 +412,14 @@ for _g in json.load(open(os.path.join(ROOT, "_gen", "grupos.json"), encoding="ut
         f'<meta property="og:description" content="Post your job for free and meet professionals near you.">'
         f'<meta http-equiv="refresh" content="0; url={_u.replace("&", "&amp;")}"><script>location.replace("{_u}");</script>'
         f'</head><body><a href="{_u.replace("&", "&amp;")}">Famyle Orlando</a></body></html>')
+
+# ---------- home: bloco "Open jobs near you" entre marcadores (index.html e escrita a mao) ----------
+_ix0 = os.path.join(ROOT, "index.html"); _h0 = open(_ix0, encoding="utf-8").read()
+_h0 = re.sub(r"<!--open-jobs-->.*?<!--/open-jobs-->\n?", "", _h0, flags=re.S)
+_nj = near_jobs(ul="<ul>")
+if _nj:
+    _h0 = _h0.replace("\n<footer>", "\n<!--open-jobs--><section><div class=\"wrap\">" + _nj + "</div></section><!--/open-jobs-->\n<footer>", 1)
+open(_ix0, "w", encoding="utf-8").write(_h0)
 
 # ---------- sitemap, robots, llms ----------
 all_paths = ["/", "/pro.html"] + [p for p, _ in pages]
