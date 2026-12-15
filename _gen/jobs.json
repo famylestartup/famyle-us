@@ -144,5 +144,18 @@
   "desc": "Family in the Kissimmee area is looking for a babysitter part-time, about 23 hours per week, starting right away.",
   "posted": "2026-12-15T03:39:21",
   "valid_days": 30
+ },
+ {
+  "id": "39",
+  "cat": "Pet Sitter",
+  "zip": "32804",
+  "area": "Orlando",
+  "schedule": "Part-time",
+  "hours": "14",
+  "pay": 20.0,
+  "start": "Within a month",
+  "desc": "Family in the Orlando area is looking for a pet sitter part-time, about 14 hours per week, starting within a month.",
+  "posted": "2026-12-15T15:33:14",
+  "valid_days": 30
  }
 ]
