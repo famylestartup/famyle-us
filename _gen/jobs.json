@@ -131,5 +131,18 @@
   "desc": "Family in the Kissimmee area is looking for a pet sitter one-time, starting within a month.",
   "posted": "2026-12-09T04:41:15",
   "valid_days": 30
+ },
+ {
+  "id": "38",
+  "cat": "Babysitter",
+  "zip": "34743",
+  "area": "Kissimmee",
+  "schedule": "Part-time",
+  "hours": "23",
+  "pay": 15.0,
+  "start": "Right now",
+  "desc": "Family in the Kissimmee area is looking for a babysitter part-time, about 23 hours per week, starting right away.",
+  "posted": "2026-12-15T03:39:21",
+  "valid_days": 30
  }
 ]
