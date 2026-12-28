@@ -175,5 +175,18 @@
   "valid_days": 30,
   "expired": "2026-12-26T13:36:25",
   "closed": true
+ },
+ {
+  "id": "50",
+  "cat": "Caregiver",
+  "zip": "60531",
+  "area": "Orlando",
+  "schedule": "Full-time",
+  "hours": "24",
+  "pay": 18.0,
+  "start": "Right now",
+  "desc": "Family in the Orlando area is looking for a caregiver full-time, about 24 hours per week, starting right away.",
+  "posted": "2026-12-28T18:11:44",
+  "valid_days": 30
  }
 ]
