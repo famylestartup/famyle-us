@@ -189,5 +189,18 @@
   "desc": "Family in the Orlando area is looking for a caregiver full-time, about 24 hours per week, starting right away.",
   "posted": "2026-12-28T18:11:44",
   "valid_days": 30
+ },
+ {
+  "id": "58",
+  "cat": "Pet Sitter",
+  "zip": "32779",
+  "area": "Orlando",
+  "schedule": "Once a week",
+  "hours": "",
+  "pay": 40.0,
+  "start": "Within a month",
+  "desc": "Family in the Orlando area is looking for a pet sitter once a week, starting within a month.",
+  "posted": "2026-12-31T01:55:22",
+  "valid_days": 30
  }
 ]
